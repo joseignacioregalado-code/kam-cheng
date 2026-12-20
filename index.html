@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kam Cheng — Carta digital (borrador)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#FAF9F7; --card:#FFFFFF; --line:#E6E2DC; --ink:#1E1E1E; --muted:#6B665F;
+    --accent:#9E2A2B; --accent-soft:#F4E7E6; --radius:14px;
+    --header-h:112px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em;margin:0}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+  /* Banner borrador */
+  .draft-banner{background:#2A2623;color:#F3EFE9;font-size:.78rem;text-align:center;padding:8px 12px}
+
+  /* Header sticky */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(250,249,247,.94);
+    backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-row{display:flex;align-items:center;gap:12px;padding:10px 0}
+  .brand{font-family:Georgia,serif;font-size:1.3rem;font-weight:700;white-space:nowrap;text-decoration:none;color:var(--ink)}
+  .brand i{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:6px;vertical-align:middle}
+  .search{flex:1;position:relative;min-width:0}
+  .search input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--line);border-radius:999px;
+    background:#fff;font:inherit;font-size:.95rem;color:var(--ink)}
+  .search input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted)}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;
+    font-size:.85rem;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+  .tab:hover{border-color:var(--accent)}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* Intro */
+  .intro{padding:32px 0 8px}
+  .eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .intro h1{font-size:clamp(2rem,6vw,3.2rem);margin:6px 0 8px}
+  .intro p{margin:0;color:var(--muted);max-width:56ch}
+
+  /* Secciones */
+  section.cat{padding-top:36px;scroll-margin-top:var(--header-h)}
+  .cat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+  .cat-head h2{font-size:1.5rem}
+  .cat-head span{font-size:.8rem;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1180px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+  /* Tarjeta de plato */
+  .card{display:flex;flex-direction:column;text-align:left;padding:0;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;
+    transition:transform .15s ease,box-shadow .15s ease,border-color .15s}
+  .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(30,30,30,.07);border-color:#d8d2c9}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .photo{aspect-ratio:4/3;background:#F1EEE9;overflow:hidden}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .card h3{font-size:1.05rem;line-height:1.25}
+  .desc{margin:0;font-size:.85rem;color:var(--muted)}
+  .card-foot{margin-top:auto;padding-top:8px}
+
+  /* Precio — cambiar a CLP: ver función formatPrice() y clase .price--set */
+  .price{font-size:.85rem;font-weight:600}
+  .price--tbd{color:var(--muted);background:#F4F1EC;border:1px dashed #D5CFC5;border-radius:999px;padding:2px 10px;font-weight:500}
+  .price--set{color:var(--accent)}
+  .badge{display:inline-block;font-size:.72rem;background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;padding:2px 10px;font-weight:600}
+
+  .notice{background:var(--accent-soft);border:1px solid #E9CFCD;color:#6E1D1E;border-radius:var(--radius);
+    padding:12px 16px;font-size:.9rem;margin-bottom:16px}
+  .empty{display:none;text-align:center;color:var(--muted);padding:48px 0}
+
+  /* Modal */
+  dialog{border:none;padding:0;border-radius:18px;max-width:560px;width:calc(100% - 24px);
+    background:var(--card);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(30,28,25,.55)}
+  .m-photo{aspect-ratio:4/3;background:#F1EEE9}
+  .m-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .m-body{padding:18px 20px 20px}
+  .m-cat{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .m-body h3{font-size:1.5rem;margin:4px 0 8px}
+  .m-body p{margin:0 0 12px;color:var(--muted)}
+  .m-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:500}
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#862223}
+  .close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.92);font-size:1.3rem;cursor:pointer;line-height:1}
+
+  /* Notas */
+  .notes{margin-top:56px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .notes h2{font-size:1.4rem;margin-bottom:4px}
+  .notes p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+  textarea{width:100%;min-height:150px;padding:12px;border:1px solid var(--line);border-radius:10px;
+    font:inherit;background:var(--bg);resize:vertical;color:var(--ink)}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .notes-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+
+  footer{margin-top:48px;border-top:1px solid var(--line);padding:28px 0 48px;font-size:.9rem}
+  .foot-grid{display:grid;gap:20px;grid-template-columns:1fr}
+  @media(min-width:700px){.foot-grid{grid-template-columns:repeat(3,1fr)}}
+  footer h4{margin:0 0 6px;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  footer p,footer a{margin:0;color:var(--muted)}
+  .todo{background:#F4F1EC;border-radius:6px;padding:0 6px}
+  .fine{margin-top:24px;color:var(--muted);font-size:.78rem}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2A2623;color:#fff;
+    padding:10px 18px;border-radius:999px;font-size:.88rem;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="draft-banner">Propuesta de carta digital (borrador) — Precios y fotos sujetos a confirmación</div>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-row">
+      <a class="brand" href="#top">Kam Cheng<i></i></a>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar plato…" aria-label="Buscar plato" autocomplete="off">
+      </label>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Categorías"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="intro">
+    <div class="eyebrow">Comida china</div>
+    <h1>Nuestra carta</h1>
+    <p>Toca un plato para ver el detalle. Esta es una versión de trabajo: fotos, descripciones y precios se irán completando.</p>
+  </div>
+
+  <div id="menu"></div>
+  <p class="empty" id="empty">No encontramos platos con esa búsqueda.</p>
+
+  <section class="notes" id="notas">
+    <h2>Notas / cambios pendientes</h2>
+    <p>Anota aquí correcciones de nombres, precios, fotos o platos faltantes. Se guarda en este navegador.</p>
+    <textarea id="notes" placeholder="Ej.: Cambiar foto de Arroz chaufán · Agregar precio de Sopa wantán…"></textarea>
+    <div class="notes-actions">
+      <button class="btn primary" id="copyNotes" type="button">Copiar notas</button>
+      <button class="btn" id="clearNotes" type="button">Limpiar</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Horario</h4><p><span class="todo">Por completar</span></p></div>
+      <div><h4>Dirección</h4><p><span class="todo">Por completar</span></p></div>
+      <div><h4>Contacto</h4>
+        <p><a href="#"><span class="todo">Teléfono / WhatsApp</span></a><br>
+           <a href="#"><span class="todo">Instagram</span></a><br>
+           <a href="#"><span class="todo">Google Maps</span></a></p></div>
+    </div>
+    <p class="fine">Kam Cheng · Borrador de presentación. Menú de promociones incompleto en origen: detalle por completar.</p>
+  </div>
+</footer>
+
+<dialog id="modal" aria-labelledby="mName">
+  <button class="close" id="mClose" aria-label="Cerrar">×</button>
+  <div class="m-photo"><img id="mImg" alt=""></div>
+  <div class="m-body">
+    <div class="m-cat" id="mCat"></div>
+    <h3 id="mName"></h3>
+    <p id="mDesc"></p>
+    <div id="mPrice"></div>
+    <div class="m-actions">
+      <button class="btn primary" id="mRequest" type="button">Solicitar cambio en este plato</button>
+      <button class="btn" id="mDone" type="button">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   DATOS DE LA CARTA
+   - price: déjalo en null para mostrar "Por confirmar".
+     Para fijar un valor, usa un número en CLP, p. ej. price: 5990
+   - img: ruta o URL de la foto real (4:3 ideal). Si queda vacío, se usa el placeholder.
+   - desc: descripción del plato (por ahora, texto por completar).
+   ============================================================ */
+const DESC_TBD = "Descripción por completar.";
+const MENU = [
+  {name:"Top 5", items:["Arrollado primavera de 5 unidades","Costillar cantones","Arroz chaufán","Arroz blanco","Carne mongoliana/colaciones"]},
+  {name:"Aperitivos", items:["Wantan frito de 10 unidades","Arrollado primavera de 5 unidades","Arrollado queso con jamón de 5 unidades","Camarón mandarín de 5 unidades","Pollo mandarín de 5 unidades","Ají relleno de 5 unidades","Hunan de 8 unidades"]},
+  {name:"Sopas", items:["Sopa wantán","Sopa wantán min","Sopa hanchow","Sopa i fu min","Sopa kam cheng","Sopa de mariscos"]},
+  {name:"Arroz", items:["Arroz blanco","Arroz chaufán","Arroz chaufan especial"]},
+  {name:"Vacuno", items:["Carne mongoliana","Carne con champiñón","Carne chung san","Carne con curry","Carne con chachoy","Carne tau si","Carne china","Carne cantonesa","Carne sola"]},
+  {name:"Chapsui / verduras", items:["Chapsui especial","Chapsui de verdura solo","Chapsui de ave","Chapsui de camarón","Pack po choi","Chapsui de carne"]},
+  {name:"Pollo", items:["Pollo chiten","Pollo a la china","Pollo al vapor","Pollo chicharrón","Pollo tausi","Pollo mongoliano","Pollo con curry","Pollo piña","Pollo con chachoy","Pollo con champiñón","Pollo cantones","Pollo chung san","Pollo solo"]},
+  {name:"Tallarines de huevo", items:["Chaumin chapui especial","Chaumin chapsui de carne","Chaumin chapsui de ave","Carne mongoliana/chaumin","Pollo mongoliano/chumin","Tallarines de huevo solo","Chaumin chapsui de camarón","Chaumin chapsui de verdura sola"]},
+  {name:"Cerdo", items:["Costillar cantones","Cerdo mongoliano","Cerdo chasiu","Cerdo cinco sabores","Cerdo con tausi","Cerdo con curry"]},
+  {name:"Pescados y mariscos", items:["Arrollado de mariscos","Camarón china","Camarón fuyon","Camarón yangtsen","Camarones shanghai","Congrio mongoliano","Congrio fuyon","Congrio shangahai","Congrio tausi"]},
+  {name:"Diente de dragón", items:["Diente de dragón solo","Diente de dragón cerdo","Diente de dragón con carne","Diente de dragón con pollo","Diente de dragón con camarón"]},
+  {name:"Colaciones", items:["Pollo mongoliano/colaciones","Chapsui de pollo/colaciones","Carne mongoliana/colaciones","Chapsui de verdura sola/colaciones","Chapsui de carne/colaciones"]},
+  {name:"Menú de promociones A", incomplete:true, items:["Menú 2 personas A","Menú 3 personas A","Menú 4 personas A","Menú 5 personas A","Menú 6 personas A"]}
+];
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const slug = s => norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Imagen placeholder 4:3 (SVG en línea) */
+const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#F1EEE9"/>'+
+ '<g fill="none" stroke="#CFC8BD" stroke-width="2" stroke-linecap="round"><ellipse cx="200" cy="146" rx="54" ry="16"/>'+
+ '<path d="M146 146c0 34 24 54 54 54s54-20 54-54"/><path d="M176 112c-6-10 6-14 0-24M200 108c-6-10 6-14 0-24M224 112c-6-10 6-14 0-24"/></g>'+
+ '<text x="200" y="240" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#A39B8F" letter-spacing="2">FOTO POR CONFIRMAR</text></svg>');
+
+/* Precio: null => "Por confirmar". Número => CLP (ej. 5990 => $5.990) */
+function priceHTML(p){
+  if (typeof p === "number") return '<span class="price price--set">$' + p.toLocaleString("es-CL") + '</span>';
+  return '<span class="price price--tbd">Por confirmar</span>';
+}
+
+/* Construir items */
+const data = MENU.map(c => ({
+  ...c, id: slug(c.name),
+  items: c.items.map((n,i) => ({
+    id: slug(c.name)+"-"+i, name:n, cat:c.name,
+    desc: c.incomplete ? "Detalle por completar." : DESC_TBD,
+    price: null,           // ← poner número en CLP cuando se defina
+    img: ""                // ← URL de foto real aquí
+  }))
+}));
+const byId = {}; data.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
+
+/* ---------- Render ---------- */
+const menuEl = $("#menu"), tabsEl = $("#tabs");
+tabsEl.innerHTML = data.map(c=>`<a class="tab" href="#${c.id}" data-id="${c.id}">${esc(c.name)}</a>`).join("");
+menuEl.innerHTML = data.map(c=>`
+  <section class="cat" id="${c.id}" data-cat="${c.id}">
+    <div class="cat-head"><h2>${esc(c.name)}</h2><span>${c.items.length} platos</span></div>
+    ${c.incomplete ? '<div class="notice"><strong>Menú de promociones incompleto.</strong> Falta el detalle de cada menú (contenido y precio); se completará con el restaurante.</div>' : ''}
+    <div class="grid">
+      ${c.items.map(i=>`
+        <button class="card" type="button" data-id="${i.id}" data-name="${esc(norm(i.name))}">
+          <div class="photo">
+            <!-- REEMPLAZAR: poner la foto real en item.img (arriba, en MENU/data). Formato sugerido 4:3. -->
+            <img src="${i.img || PLACEHOLDER}" alt="${esc(i.name)}" loading="lazy">
+          </div>
+          <div class="card-body">
+            <h3>${esc(i.name)}</h3>
+            <p class="desc">${esc(i.desc)}</p>
+            <div class="card-foot">${c.incomplete ? '<span class="badge">Detalle por completar</span> ' : ''}${priceHTML(i.price)}</div>
+          </div>
+        </button>`).join("")}
+    </div>
+  </section>`).join("");
+
+/* ---------- Búsqueda ---------- */
+function filter(){
+  const q = norm($("#q").value.trim());
+  let total = 0;
+  document.querySelectorAll("section.cat").forEach(sec=>{
+    let shown = 0;
+    sec.querySelectorAll(".card").forEach(card=>{
+      const ok = !q || card.dataset.name.includes(q);
+      card.style.display = ok ? "" : "none";
+      if (ok) shown++;
+    });
+    sec.style.display = shown ? "" : "none";
+    total += shown;
+  });
+  $("#empty").style.display = total ? "none" : "block";
+}
+$("#q").addEventListener("input", filter);
+
+/* ---------- Scrollspy de pestañas ---------- */
+function spy(){
+  const y = window.scrollY + 140;
+  let cur = null;
+  document.querySelectorAll("section.cat").forEach(s=>{
+    if (s.style.display !== "none" && s.offsetTop <= y) cur = s.id;
+  });
+  document.querySelectorAll(".tab").forEach(t=>{
+    const on = t.dataset.id === cur;
+    t.classList.toggle("active", on);
+    if (on) { const r=t.offsetLeft - tabsEl.clientWidth/2 + t.clientWidth/2; tabsEl.scrollTo({left:r,behavior:"smooth"}); }
+  });
+}
+let ticking=false;
+addEventListener("scroll",()=>{ if(!ticking){ticking=true;requestAnimationFrame(()=>{spy();ticking=false;});}},{passive:true});
+spy();
+
+/* Altura real del header para scroll-margin */
+function setHeaderH(){ document.documentElement.style.setProperty("--header-h",(document.querySelector(".topbar").offsetHeight+8)+"px"); }
+setHeaderH(); addEventListener("resize",setHeaderH);
+
+/* ---------- Modal ---------- */
+const modal = $("#modal"); let current = null;
+menuEl.addEventListener("click", e=>{
+  const card = e.target.closest(".card"); if(!card) return;
+  current = byId[card.dataset.id];
+  $("#mImg").src = current.img || PLACEHOLDER; $("#mImg").alt = current.name;
+  $("#mCat").textContent = current.cat;
+  $("#mName").textContent = current.name;
+  $("#mDesc").textContent = current.desc;
+  $("#mPrice").innerHTML = priceHTML(current.price);
+  modal.showModal();
+});
+["#mClose","#mDone"].forEach(s=>$(s).addEventListener("click",()=>modal.close()));
+modal.addEventListener("click", e=>{ if(e.target===modal) modal.close(); });
+
+/* ---------- Notas ---------- */
+const notes = $("#notes");
+try { notes.value = localStorage.getItem("kc-notes") || ""; } catch(_){}
+notes.addEventListener("input",()=>{ try{localStorage.setItem("kc-notes",notes.value);}catch(_){} });
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),2400); }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch(_){
+    const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ok=document.execCommand("copy");}catch(_){} ta.remove(); return ok;
+  }
+}
+$("#mRequest").addEventListener("click", async ()=>{
+  if(!current) return;
+  const line = "• " + current.name + " (" + current.cat + "): ";
+  notes.value += (notes.value && !notes.value.endsWith("\n") ? "\n" : "") + line;
+  notes.dispatchEvent(new Event("input"));
+  const ok = await copy(current.name);
+  modal.close();
+  toast(ok ? "Nombre copiado y agregado a las notas" : "Agregado a las notas");
+  $("#notas").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>{ notes.focus({preventScroll:true}); notes.setSelectionRange(notes.value.length,notes.value.length); },500);
+});
+$("#copyNotes").addEventListener("click", async ()=>{ toast(await copy(notes.value) ? "Notas copiadas" : "No se pudo copiar"); });
+$("#clearNotes").addEventListener("click", ()=>{ if(!notes.value || confirm("¿Borrar todas las notas?")){ notes.value=""; notes.dispatchEvent(new Event("input")); } });
+</script>
+</body>
+</html>
